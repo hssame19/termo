@@ -1,5 +1,6 @@
 package com.hssame19.termo.service;
 
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class WordEval {
@@ -14,54 +15,41 @@ public class WordEval {
         }
     }
 
-    private void splitWord(char[] wordArray, String word) {
-        for (int i = 0; i < word.length(); i++) {
-            wordArray[i] = word.charAt(i);
+    public char[] compareWords(String guess, String answer) throws IllegalAccessException {
+
+        if(guess.length() != answer.length()) {
+            throw new IllegalAccessException("Número de caracteres da resposta difere do número de caracteres do palpite.");
         }
-    }
 
-    public char[] compareWords(String guess, String answer) {
+        HashMap<Character, Integer> letterFrequency = new HashMap<>();
+        char[] colors = new char[answer.length()];
+        char[] attempt = new char[answer.length()];
 
-        HashMap<Character, Integer> letterFrequency = new HashMap<Character, Integer>();
-        char[] guessArray = new char[6];
-        char[] answerArray = new char[6];
-        char[] colors = new char[6];
-        char[] attempt = new char[6];
-
-        for (int i = 0; i < colors.length; i++) {
-            colors[i] = 'C';
-        }
+        Arrays.fill(colors, 'C');
 
         buildLetterFreqMap(letterFrequency, answer);
 
-        splitWord(guessArray, guess);
-        splitWord(answerArray, answer);
-
-        for (int i = 0; i < guessArray.length; i++) {
-            if (guessArray[i] == answerArray[i]) {
-                if (letterFrequency.get(guessArray[i]) > 1) {
-                    letterFrequency.put(guessArray[i], letterFrequency.get(guessArray[i]) - 1);
-                } else if (letterFrequency.get(guessArray[i]) == 1) {
-                    letterFrequency.remove(guessArray[i]);
+        for (int i = 0; i < guess.length(); i++) {
+            if (guess.charAt(i) == answer.charAt(i)) {
+                if (letterFrequency.get(guess.charAt(i)) > 1) {
+                    letterFrequency.put(guess.charAt(i), letterFrequency.get(guess.charAt(i)) - 1);
+                } else if (letterFrequency.get(guess.charAt(i)) == 1) {
+                    letterFrequency.remove(guess.charAt(i));
                 }
                 colors[i] = 'V';
             }
         }
 
-        for (int i = 0; i < guessArray.length; i++) {
+        for (int i = 0; i < guess.length(); i++) {
             if (colors[i] == 'V') {
                 continue;
             }
 
-            if (!letterFrequency.containsKey(guessArray[i])) {
-                colors[i] = 'C';
-            }
-
-            if (letterFrequency.containsKey(guessArray[i])) {
-                if (letterFrequency.get(guessArray[i]) == 1) {
-                    letterFrequency.remove(guessArray[i]);
-                } else if (letterFrequency.get(guessArray[i]) > 1) {
-                    letterFrequency.put(guessArray[i], letterFrequency.get(guessArray[i]) - 1);
+            if (letterFrequency.containsKey(guess.charAt(i))) {
+                if (letterFrequency.get(guess.charAt(i)) == 1) {
+                    letterFrequency.remove(guess.charAt(i));
+                } else if (letterFrequency.get(guess.charAt(i)) > 1) {
+                    letterFrequency.put(guess.charAt(i), letterFrequency.get(guess.charAt(i)) - 1);
                 }
                 colors[i] = 'A';
             }
@@ -73,7 +61,7 @@ public class WordEval {
                     attempt[i] = '*';
                     continue;
                 case 'V':
-                    attempt[i] = guessArray[i];
+                    attempt[i] = guess.charAt(i);
                     continue;
                 case 'A':
                     attempt[i] = '?';
