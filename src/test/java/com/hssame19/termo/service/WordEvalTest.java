@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class WordEvalTest {
     @Test
-    public void duplicateLetters() throws IllegalArgumentException {
+    public void duplicateLetters() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = {CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT};
         assertArrayEquals(expected, wordEval.compareWords("EERIER", "THERES"));
     }
 
     @Test
-    public void allCorrect() throws IllegalArgumentException {
+    public void allCorrect() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
         Arrays.fill(expected, CurrentGuessStatus.CORRECT);
@@ -23,7 +23,7 @@ public class WordEvalTest {
     }
 
     @Test
-    public void allWrong() throws IllegalArgumentException {
+    public void allWrong() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
         Arrays.fill(expected, CurrentGuessStatus.ABSENT);
@@ -31,7 +31,7 @@ public class WordEvalTest {
     }
 
     @Test
-    public void allMisplaced() throws IllegalArgumentException {
+    public void allMisplaced() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
         Arrays.fill(expected, CurrentGuessStatus.PRESENT);
@@ -39,34 +39,42 @@ public class WordEvalTest {
     }
 
     @Test
-    public void inputLengthNotEqualAnswerLength() throws IllegalArgumentException {
+    public void inputLengthNotEqualAnswerLength() {
         WordEval wordEval = new WordEval();
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> wordEval.compareWords("APPLE", "APPLES"));
 
-        assertEquals("Número de caracteres da resposta difere do número de caracteres do palpite.", exception.getMessage());
+        assertEquals("Answer's length differs from guess' length.", exception.getMessage());
     }
 
     @Test
-    public void fiveLetterWord() throws IllegalArgumentException {
+    public void fiveLetterWord() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT};
         assertArrayEquals(expected, wordEval.compareWords("train", "crane"));
     }
 
     @Test
-    public void twoCallsOnTheSameObject() throws IllegalArgumentException {
+    public void twoCallsOnTheSameObject() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT};
         assertArrayEquals(expected, wordEval.compareWords("train", "crane"));
-        CurrentGuessStatus[] expected2 = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT};
-        assertArrayEquals(expected2, wordEval.compareWords("train", "crane"));
+        CurrentGuessStatus[] expected2 = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT};
+        assertArrayEquals(expected2, wordEval.compareWords("block", "chill"));
     }
 
     @Test
-    public void greensResolvedBeforeYellows() throws IllegalArgumentException {
+    public void greensResolvedBeforeYellows() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT};
         assertArrayEquals(expected, wordEval.compareWords("EXXXE", "XXXXE"));
+    }
+
+    @Test
+    public void caseNormalization() {
+        WordEval wordEval = new WordEval();
+        CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
+        Arrays.fill(expected, CurrentGuessStatus.CORRECT);
+        assertArrayEquals(expected, wordEval.compareWords("apples", "APPLES"));
     }
 }

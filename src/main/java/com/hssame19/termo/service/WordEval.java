@@ -15,16 +15,16 @@ public class WordEval {
         }
     }
 
-    public CurrentGuessStatus[] compareWords(String guess, String answer) throws IllegalArgumentException {
+    public CurrentGuessStatus[] compareWords(String guess, String answer) {
 
         guess = guess.toUpperCase();
         answer = answer.toUpperCase();
 
-        CurrentGuessStatus[] cgs = new CurrentGuessStatus[answer.length()];
-
         if(guess.length() != answer.length()) {
             throw new IllegalArgumentException("Número de caracteres da resposta difere do número de caracteres do palpite.");
         }
+
+        CurrentGuessStatus[] cgs = new CurrentGuessStatus[answer.length()];
 
         HashMap<Character, Integer> letterFrequency = new HashMap<>();
 
