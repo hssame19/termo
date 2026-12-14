@@ -21,14 +21,14 @@ public class WordEval {
         answer = answer.toUpperCase();
 
         if(guess.length() != answer.length()) {
-            throw new IllegalArgumentException("Número de caracteres da resposta difere do número de caracteres do palpite.");
+            throw new IllegalArgumentException("Answer's length differs from guess' length.");
         }
 
-        CurrentGuessStatus[] cgs = new CurrentGuessStatus[answer.length()];
+        CurrentGuessStatus[] currentGuess = new CurrentGuessStatus[answer.length()];
 
         HashMap<Character, Integer> letterFrequency = new HashMap<>();
 
-        Arrays.fill(cgs, CurrentGuessStatus.ABSENT);
+        Arrays.fill(currentGuess, CurrentGuessStatus.ABSENT);
 
         buildLetterFreqMap(letterFrequency, answer);
 
@@ -39,12 +39,12 @@ public class WordEval {
                 } else if (letterFrequency.get(guess.charAt(i)) == 1) {
                     letterFrequency.remove(guess.charAt(i));
                 }
-                cgs[i] = CurrentGuessStatus.CORRECT;
+                currentGuess[i] = CurrentGuessStatus.CORRECT;
             }
         }
 
         for (int i = 0; i < guess.length(); i++) {
-            if (cgs[i] == CurrentGuessStatus.CORRECT) {
+            if (currentGuess[i] == CurrentGuessStatus.CORRECT) {
                 continue;
             }
 
@@ -54,10 +54,11 @@ public class WordEval {
                 } else if (letterFrequency.get(guess.charAt(i)) > 1) {
                     letterFrequency.put(guess.charAt(i), letterFrequency.get(guess.charAt(i)) - 1);
                 }
-                cgs[i] = CurrentGuessStatus.PRESENT;
+                currentGuess[i] = CurrentGuessStatus.PRESENT;
             }
         }
-        return cgs;
+
+        return currentGuess;
     }
 }
 

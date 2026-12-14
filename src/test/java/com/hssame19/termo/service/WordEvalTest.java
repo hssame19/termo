@@ -1,16 +1,15 @@
 package com.hssame19.termo.service;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
-
 import static org.junit.jupiter.api.Assertions.*;
+import static com.hssame19.termo.service.CurrentGuessStatus.*;
 
 public class WordEvalTest {
     @Test
     public void duplicateLetters() {
         WordEval wordEval = new WordEval();
-        CurrentGuessStatus[] expected = {CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT};
+        CurrentGuessStatus[] expected = {PRESENT, ABSENT, PRESENT, ABSENT, CORRECT, ABSENT};
         assertArrayEquals(expected, wordEval.compareWords("EERIER", "THERES"));
     }
 
@@ -18,7 +17,7 @@ public class WordEvalTest {
     public void allCorrect() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
-        Arrays.fill(expected, CurrentGuessStatus.CORRECT);
+        Arrays.fill(expected, CORRECT);
         assertArrayEquals(expected, wordEval.compareWords("APPLES", "APPLES"));
     }
 
@@ -26,7 +25,7 @@ public class WordEvalTest {
     public void allWrong() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
-        Arrays.fill(expected, CurrentGuessStatus.ABSENT);
+        Arrays.fill(expected, ABSENT);
         assertArrayEquals(expected, wordEval.compareWords("CROUCH", "APPLES"));
     }
 
@@ -34,7 +33,7 @@ public class WordEvalTest {
     public void allMisplaced() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
-        Arrays.fill(expected, CurrentGuessStatus.PRESENT);
+        Arrays.fill(expected, PRESENT);
         assertArrayEquals(expected, wordEval.compareWords("APPLES", "SELPPA"));
     }
 
@@ -50,23 +49,23 @@ public class WordEvalTest {
     @Test
     public void fiveLetterWord() {
         WordEval wordEval = new WordEval();
-        CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT};
+        CurrentGuessStatus[] expected = {ABSENT, CORRECT, CORRECT, ABSENT, PRESENT};
         assertArrayEquals(expected, wordEval.compareWords("train", "crane"));
     }
 
     @Test
     public void twoCallsOnTheSameObject() {
         WordEval wordEval = new WordEval();
-        CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT};
+        CurrentGuessStatus[] expected = {ABSENT, CORRECT, CORRECT, ABSENT, PRESENT};
         assertArrayEquals(expected, wordEval.compareWords("train", "crane"));
-        CurrentGuessStatus[] expected2 = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT, CurrentGuessStatus.PRESENT, CurrentGuessStatus.ABSENT};
+        CurrentGuessStatus[] expected2 = {ABSENT, PRESENT, ABSENT, PRESENT, ABSENT};
         assertArrayEquals(expected2, wordEval.compareWords("block", "chill"));
     }
 
     @Test
     public void greensResolvedBeforeYellows() {
         WordEval wordEval = new WordEval();
-        CurrentGuessStatus[] expected = {CurrentGuessStatus.ABSENT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT, CurrentGuessStatus.CORRECT};
+        CurrentGuessStatus[] expected = {ABSENT, CORRECT, CORRECT, CORRECT, CORRECT};
         assertArrayEquals(expected, wordEval.compareWords("EXXXE", "XXXXE"));
     }
 
@@ -74,7 +73,14 @@ public class WordEvalTest {
     public void caseNormalization() {
         WordEval wordEval = new WordEval();
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
-        Arrays.fill(expected, CurrentGuessStatus.CORRECT);
+        Arrays.fill(expected, CORRECT);
         assertArrayEquals(expected, wordEval.compareWords("apples", "APPLES"));
+    }
+
+    @Test
+    public void yellowCompetition() {
+        WordEval wordEval = new WordEval();
+        CurrentGuessStatus[] expected = {ABSENT, ABSENT, PRESENT, ABSENT, PRESENT};
+        assertArrayEquals(expected, wordEval.compareWords("SPEED", "ABIDE"));
     }
 }

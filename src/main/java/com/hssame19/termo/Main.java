@@ -1,27 +1,47 @@
 package com.hssame19.termo;
 
-import com.hssame19.termo.model.Game;
+import com.hssame19.termo.service.Game;
 import com.hssame19.termo.service.CurrentGuessStatus;
-import com.hssame19.termo.service.WordEval;
-
+import com.hssame19.termo.service.WordList;
 import java.util.Scanner;
 
 public class Main {
 
+    public static void print(Game game, CurrentGuessStatus[] current, String guess) {
+        for(int i = 0; i < guess.length(); i++) {
+            switch (current[i]){
+                case CurrentGuessStatus.CORRECT:
+                    System.out.print("[" + (guess.substring(i, i + 1)).toUpperCase() + "] ");
+                    continue;
+                case CurrentGuessStatus.PRESENT:
+                    System.out.print("[?] ");
+                    continue;
+                case CurrentGuessStatus.ABSENT:
+                    System.out.print("[*] ");
+            }
+        }
+        System.out.println("\n(Attempts left: " + game.getAttempts() + ")\n");
+    }
+
     public static void main(String[] args) {
+
+        WordList wordList = new WordList();
+
+        String answer = wordList.getWord();
+        String guess;
+        int attemptsUsed = 0;
 
         Scanner scanner = new Scanner(System.in);
 
-        String answer = "apples";
-        String guess;
-
         Game game = new Game(answer);
+
+        int startingAttempts = game.getAttempts();
 
         System.out.println(".: Word Game (" + answer.length() + " letters) :.\n");
 
         do {
             System.out.print("Your guess: ");
-            guess = scanner.nextLine();
+            guess = scanner.nextLine().trim();
 
             if(guess.length() != answer.length()) {
                 System.out.println("Guess must have " + answer.length() + " letters.");
@@ -29,25 +49,24 @@ public class Main {
                 continue;
             }
 
-            game.evalGuess(guess, answer);
+            print(game, game.evalGuess(guess), guess);
 
-        } while (game.getWon());
+            attemptsUsed++;
 
-        if(game.getWon()) {
-            switch (game.getAttempts()) {
-                case 5:
-                    System.out.println("First try!");
-                    break;
-                case 0:
-                    System.out.println("Phew...");
-                    break;
-                default:
-                    System.out.println("Nice!");
-                    break;
+        } while (!game.isWon() && !game.isLost());
+
+        if(game.isWon()) {
+            int attemptsDifference = startingAttempts - attemptsUsed;
+
+            if(attemptsDifference == (startingAttempts - 1)) {
+                System.out.println("First try!");
+            } else if(attemptsDifference == 0) {
+                System.out.println("Phew...");
+            } else {
+                System.out.println("Nice!");
             }
         } else {
             System.out.println("Better luck next time... the answer was: " + answer.toUpperCase());
         }
-
     }
 }
