@@ -31,6 +31,8 @@ public class Main {
         String guess;
         int attemptsUsed = 0;
 
+        boolean suddenExit = false;
+
         Scanner scanner = new Scanner(System.in);
 
         Game game = new Game(answer);
@@ -41,7 +43,13 @@ public class Main {
 
         do {
             System.out.print("Your guess: ");
-            guess = scanner.nextLine().trim();
+
+            if(scanner.hasNextLine()) {
+                guess = scanner.nextLine().trim();
+            } else {
+                suddenExit = true;
+                break;
+            }
 
             if(guess.length() != answer.length()) {
                 System.out.println("Guess must have " + answer.length() + " letters.");
@@ -65,6 +73,8 @@ public class Main {
             } else {
                 System.out.println("Nice!");
             }
+        } else if(suddenExit) {
+            System.out.println("End of stream.");
         } else {
             System.out.println("Better luck next time... the answer was: " + answer.toUpperCase());
         }
