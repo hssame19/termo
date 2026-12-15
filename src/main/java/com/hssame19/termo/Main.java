@@ -7,11 +7,11 @@ import java.util.Scanner;
 
 public class Main {
 
-    public static void print(Game game, CurrentGuessStatus[] current, String guess) {
-        for(int i = 0; i < guess.length(); i++) {
+    public static void print(Game game, CurrentGuessStatus[] current) {
+        for(int i = 0; i < current.length; i++)     {
             switch (current[i]){
                 case CurrentGuessStatus.CORRECT:
-                    System.out.print("[" + (guess.substring(i, i + 1)).toUpperCase() + "] ");
+                    System.out.print("[" + (game.getAnswer().substring(i, i + 1)).toUpperCase() + "] ");
                     continue;
                 case CurrentGuessStatus.PRESENT:
                     System.out.print("[?] ");
@@ -35,7 +35,7 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        Game game = new Game(answer);
+        Game game = new Game(answer, wordList);
 
         int startingAttempts = game.getAttempts();
 
@@ -57,9 +57,12 @@ public class Main {
                 continue;
             }
 
-            print(game, game.evalGuess(guess), guess);
-
-            attemptsUsed++;
+            try {
+                print(game, game.evalGuess(guess));
+                attemptsUsed++;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
 
         } while (!game.isWon() && !game.isLost());
 

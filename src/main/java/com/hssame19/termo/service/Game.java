@@ -2,11 +2,14 @@ package com.hssame19.termo.service;
 
 public class Game {
 
-    public Game(String answer) {
+    public Game(String answer, WordList wordList) {
         this.answer = answer;
+        this.wordList = wordList;
     }
 
     private final WordEval wordEval = new WordEval();
+
+    private final WordList wordList;
 
     private final String answer;
     private int attempts = 6;
@@ -34,20 +37,29 @@ public class Game {
         return this.attempts;
     }
 
+    public String getAnswer() {
+        return this.answer;
+    }
+
     public CurrentGuessStatus[] evalGuess(String guess) {
+
         CurrentGuessStatus[] current;
+
         if(!this.lost && !this.won) {
             current = wordEval.compareWords(guess, this.answer);
-
-            if(winCheck(current)) {
-                this.won = true;
-            } else {
-                if(attempts == 1) {
-                    this.lost = true;
+            if (wordList.isWord(guess)) {
+                if (winCheck(current)) {
+                    this.won = true;
+                } else {
+                    if (attempts == 1) {
+                        this.lost = true;
+                    }
                 }
+                attempts--;
+                return current;
+            } else {
+                throw new IllegalArgumentException("Not in word list.");
             }
-            attempts--;
-            return current;
         } else {
             throw new IllegalStateException("Game is over.");
         }

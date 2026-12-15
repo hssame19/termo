@@ -1,7 +1,9 @@
 package com.hssame19.termo.service;
 
+import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class WordEval {
 
@@ -15,10 +17,18 @@ public class WordEval {
         }
     }
 
+    private String normalize(String word) {
+        word = Normalizer.normalize(word, Normalizer.Form.NFD);
+        word = word.replaceAll("\\p{M}", "");
+        word = word.toUpperCase(Locale.ROOT);
+        return word;
+    }
+
     public CurrentGuessStatus[] compareWords(String guess, String answer) {
 
-        guess = guess.toUpperCase();
-        answer = answer.toUpperCase();
+        guess = normalize(guess);
+
+        answer = answer.toUpperCase(Locale.ROOT);
 
         if(guess.length() != answer.length()) {
             throw new IllegalArgumentException("Answer's length differs from guess' length.");

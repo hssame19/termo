@@ -1,22 +1,21 @@
 package com.hssame19.termo.service;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
-
 import static com.hssame19.termo.service.CurrentGuessStatus.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
     private void guessNTimes(Game game, int n) {
         for(int i = n; i > 0; i--) {
-            game.evalGuess("spacer");
+            game.evalGuess("spaces");
         }
     }
 
     @Test
     public void startingState() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         assertEquals(6, game.getAttempts());
         assertFalse(game.isWon());
         assertFalse(game.isLost());
@@ -25,7 +24,8 @@ class GameTest {
     @Test
     public void guessingAnswer() {
         String answer = "apples";
-        Game game = new Game(answer);
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
 
         CurrentGuessStatus[] currentExpected = new CurrentGuessStatus[6];
         Arrays.fill(currentExpected, CORRECT);
@@ -39,7 +39,8 @@ class GameTest {
 
     @Test
     public void winningOnLastAttempt() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         guessNTimes(game, 5);
         game.evalGuess("apples");
 
@@ -50,8 +51,9 @@ class GameTest {
 
     @Test
     public void oneWrongGuess() {
-        Game game = new Game("apples");
-        game.evalGuess("spacer");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
+        game.evalGuess("spaces");
 
         assertEquals(5, game.getAttempts());
         assertFalse(game.isWon());
@@ -60,7 +62,8 @@ class GameTest {
 
     @Test
     public void noAttemptsLeft() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         guessNTimes(game, 6);
 
         assertEquals(0, game.getAttempts());
@@ -70,14 +73,16 @@ class GameTest {
 
     @Test
     public void badInputLength() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         assertThrows(IllegalArgumentException.class, () -> game.evalGuess("electricity"));
         assertEquals(6, game.getAttempts());
     }
 
     @Test
     public void guessAfterWin() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         game.evalGuess("apples");
 
         assertThrows(IllegalStateException.class, () -> game.evalGuess("apples"));
@@ -85,9 +90,26 @@ class GameTest {
 
     @Test
     public void guessAfterLoss() {
-        Game game = new Game("apples");
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
         guessNTimes(game, 6);
 
         assertThrows(IllegalStateException.class, () -> game.evalGuess("apples"));
+    }
+
+    @Test
+    public void isNotWord() {
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
+        assertThrows(IllegalArgumentException.class, () -> game.evalGuess("zzzzzz"));
+        assertEquals(6, game.getAttempts());
+    }
+
+    @Test
+    public void validUpperCaseWord() {
+        WordList wordList = new WordList();
+        Game game = new Game("apples", wordList);
+        game.evalGuess("SPACES");
+        assertEquals(5, game.getAttempts());
     }
 }

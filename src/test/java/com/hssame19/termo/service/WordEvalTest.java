@@ -83,4 +83,11 @@ public class WordEvalTest {
         CurrentGuessStatus[] expected = {ABSENT, ABSENT, PRESENT, ABSENT, PRESENT};
         assertArrayEquals(expected, wordEval.compareWords("SPEED", "ABIDE"));
     }
+
+    @Test
+    public void accentsNormalization() {
+        WordEval wordEval = new WordEval();
+        CurrentGuessStatus[] expected = {CORRECT, CORRECT, CORRECT, CORRECT, CORRECT};
+        assertArrayEquals(expected, wordEval.compareWords("àpplë", "apple"));
+    }
 }
