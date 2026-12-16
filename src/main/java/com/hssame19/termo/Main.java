@@ -61,7 +61,7 @@ public class Main {
                 print(game, game.evalGuess(guess));
                 attemptsUsed++;
             } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
+                System.out.println(e.getMessage() + "\n");
             }
 
         } while (!game.isWon() && !game.isLost());

@@ -12,9 +12,10 @@ class GameTest {
         }
     }
 
+    private final WordList wordList = new WordList();
+
     @Test
     public void startingState() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         assertEquals(6, game.getAttempts());
         assertFalse(game.isWon());
@@ -24,8 +25,7 @@ class GameTest {
     @Test
     public void guessingAnswer() {
         String answer = "apples";
-        WordList wordList = new WordList();
-        Game game = new Game("apples", wordList);
+        Game game = new Game(answer, wordList);
 
         CurrentGuessStatus[] currentExpected = new CurrentGuessStatus[6];
         Arrays.fill(currentExpected, CORRECT);
@@ -39,7 +39,6 @@ class GameTest {
 
     @Test
     public void winningOnLastAttempt() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         guessNTimes(game, 5);
         game.evalGuess("apples");
@@ -51,7 +50,6 @@ class GameTest {
 
     @Test
     public void oneWrongGuess() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         game.evalGuess("spaces");
 
@@ -62,7 +60,6 @@ class GameTest {
 
     @Test
     public void noAttemptsLeft() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         guessNTimes(game, 6);
 
@@ -73,7 +70,6 @@ class GameTest {
 
     @Test
     public void badInputLength() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         assertThrows(IllegalArgumentException.class, () -> game.evalGuess("electricity"));
         assertEquals(6, game.getAttempts());
@@ -81,7 +77,6 @@ class GameTest {
 
     @Test
     public void guessAfterWin() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         game.evalGuess("apples");
 
@@ -90,7 +85,6 @@ class GameTest {
 
     @Test
     public void guessAfterLoss() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         guessNTimes(game, 6);
 
@@ -99,7 +93,6 @@ class GameTest {
 
     @Test
     public void isNotWord() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         assertThrows(IllegalArgumentException.class, () -> game.evalGuess("zzzzzz"));
         assertEquals(6, game.getAttempts());
@@ -107,7 +100,6 @@ class GameTest {
 
     @Test
     public void validUpperCaseWord() {
-        WordList wordList = new WordList();
         Game game = new Game("apples", wordList);
         game.evalGuess("SPACES");
         assertEquals(5, game.getAttempts());

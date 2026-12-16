@@ -17,8 +17,8 @@ public class Game {
     private boolean lost = false;
 
     private boolean winCheck(CurrentGuessStatus[] current) {
-        for(var status : current) {
-            if(status != CurrentGuessStatus.CORRECT) {
+        for (var status : current) {
+            if (status != CurrentGuessStatus.CORRECT) {
                 return false;
             }
         }
@@ -43,25 +43,19 @@ public class Game {
 
     public CurrentGuessStatus[] evalGuess(String guess) {
 
-        CurrentGuessStatus[] current;
+        if (this.lost || this.won) throw new IllegalStateException("Game is over.");
+        if (!wordList.isWord(guess)) throw new IllegalArgumentException("Not in word list.");
 
-        if(!this.lost && !this.won) {
-            current = wordEval.compareWords(guess, this.answer);
-            if (wordList.isWord(guess)) {
-                if (winCheck(current)) {
-                    this.won = true;
-                } else {
-                    if (attempts == 1) {
-                        this.lost = true;
-                    }
-                }
-                attempts--;
-                return current;
-            } else {
-                throw new IllegalArgumentException("Not in word list.");
-            }
+        CurrentGuessStatus[] current = wordEval.compareWords(guess, this.answer);
+
+        if (winCheck(current)) {
+            this.won = true;
         } else {
-            throw new IllegalStateException("Game is over.");
+            if (attempts == 1) {
+                this.lost = true;
+            }
         }
+        attempts--;
+        return current;
     }
 }

@@ -75,6 +75,10 @@ public class WordEvalTest {
         CurrentGuessStatus[] expected = new CurrentGuessStatus[6];
         Arrays.fill(expected, CORRECT);
         assertArrayEquals(expected, wordEval.compareWords("apples", "APPLES"));
+
+        CurrentGuessStatus[] expected2 = new CurrentGuessStatus[6];
+        Arrays.fill(expected2, CORRECT);
+        assertArrayEquals(expected2, wordEval.compareWords("APPLES", "apples"));
     }
 
     @Test

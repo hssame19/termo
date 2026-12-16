@@ -1,8 +1,7 @@
 package com.hssame19.termo.service;
 
-import java.text.Normalizer;
-import java.util.Locale;
 import java.util.Random;
+import static com.hssame19.termo.service.TextNormalizer.normalize;
 
 public class WordList {
 
@@ -1072,13 +1071,6 @@ public class WordList {
 
     public String getWord() {
         return words[rand.nextInt(words.length)];
-    }
-
-    private String normalize(String word) {
-        word = Normalizer.normalize(word, Normalizer.Form.NFD);
-        word = word.replaceAll("\\p{M}", "");
-        word = word.toLowerCase(Locale.ROOT);
-        return word;
     }
 
     public boolean isWord(String guess) {
