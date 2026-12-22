@@ -23,7 +23,7 @@ public class WordEval {
         answer = normalize(answer);
 
         if(guess.length() != answer.length()) {
-            throw new IllegalArgumentException("Answer's length differs from guess' length.");
+            throw new IllegalArgumentException("Guess' length differs from answer's length.");
         }
 
         CurrentGuessStatus[] currentGuess = new CurrentGuessStatus[answer.length()];

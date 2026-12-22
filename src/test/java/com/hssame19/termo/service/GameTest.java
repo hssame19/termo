@@ -71,7 +71,7 @@ class GameTest {
     @Test
     public void badInputLength() {
         Game game = new Game("apples", wordList);
-        assertThrows(IllegalArgumentException.class, () -> game.evalGuess("electricity"));
+        assertThrows(NotInWordListException.class, () -> game.evalGuess("electricity"));
         assertEquals(6, game.getAttempts());
     }
 
@@ -80,7 +80,7 @@ class GameTest {
         Game game = new Game("apples", wordList);
         game.evalGuess("apples");
 
-        assertThrows(IllegalStateException.class, () -> game.evalGuess("apples"));
+        assertThrows(GameIsOverException.class, () -> game.evalGuess("apples"));
     }
 
     @Test
@@ -88,13 +88,13 @@ class GameTest {
         Game game = new Game("apples", wordList);
         guessNTimes(game, 6);
 
-        assertThrows(IllegalStateException.class, () -> game.evalGuess("apples"));
+        assertThrows(GameIsOverException.class, () -> game.evalGuess("apples"));
     }
 
     @Test
     public void isNotWord() {
         Game game = new Game("apples", wordList);
-        assertThrows(IllegalArgumentException.class, () -> game.evalGuess("zzzzzz"));
+        assertThrows(NotInWordListException.class, () -> game.evalGuess("zzzzzz"));
         assertEquals(6, game.getAttempts());
     }
 
@@ -103,5 +103,14 @@ class GameTest {
         Game game = new Game("apples", wordList);
         game.evalGuess("SPACES");
         assertEquals(5, game.getAttempts());
+    }
+
+    @Test
+    public void answerLength() {
+        Game game = new Game("apples", wordList);
+
+        int expected = 6;
+
+        assertEquals(expected, game.getAnswerLength());
     }
 }

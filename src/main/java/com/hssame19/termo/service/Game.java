@@ -37,14 +37,14 @@ public class Game {
         return this.attempts;
     }
 
-    public String getAnswer() {
-        return this.answer;
+    public int getAnswerLength() {
+        return this.answer.length();
     }
 
     public CurrentGuessStatus[] evalGuess(String guess) {
 
-        if (this.lost || this.won) throw new IllegalStateException("Game is over.");
-        if (!wordList.isWord(guess)) throw new IllegalArgumentException("Not in word list.");
+        if (this.lost || this.won) throw new GameIsOverException("Game is over.");
+        if (!wordList.isWord(guess)) throw new NotInWordListException("Not in word list.");
 
         CurrentGuessStatus[] current = wordEval.compareWords(guess, this.answer);
 

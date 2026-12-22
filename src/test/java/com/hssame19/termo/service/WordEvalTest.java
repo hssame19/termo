@@ -43,7 +43,7 @@ public class WordEvalTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> wordEval.compareWords("APPLE", "APPLES"));
 
-        assertEquals("Answer's length differs from guess' length.", exception.getMessage());
+            assertEquals("Guess' length differs from answer's length.", exception.getMessage());
     }
 
     @Test

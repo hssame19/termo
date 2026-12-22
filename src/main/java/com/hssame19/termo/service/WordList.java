@@ -1,8 +1,10 @@
 package com.hssame19.termo.service;
 
+import org.springframework.stereotype.Component;
 import java.util.Random;
 import static com.hssame19.termo.service.TextNormalizer.normalize;
 
+@Component
 public class WordList {
 
     final private String[] words = {
