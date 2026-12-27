@@ -1,134 +1,140 @@
 # Termo
 
-A Wordle-style word game with a REST API, built with Java and Spring Boot.
+A Wordle-style word game: guess the hidden six-letter English word in six attempts. Built as a Spring Boot REST API with a PostgreSQL database and a small browser front end, and packaged with Docker.
 
-You have 6 attempts to find a hidden 6-letter English word. After each guess, every letter is marked as correct, present, or absent. There is no daily limit: start a new game whenever you want.
-
-> The original console version of the game is preserved at the [`cli-v1.0`](../../tree/cli-v1.0) tag.
+**Live demo:** _coming soon_
 
 ## Features
 
-- Unlimited play: every new game picks a random word from a built-in list of about 1,000 six-letter English words
-- Guesses must be real words from the list, and invalid guesses don't cost an attempt
-- Correct handling of repeated letters (see [How a guess is evaluated](#how-a-guess-is-evaluated))
-- Case-insensitive guesses, with accents stripped before comparing
-- Many games can be played at the same time, each identified by a random ID
-- The answer never leaves the server
+- Play in the browser: a 6x6 board with colored tiles (green = right letter in the right place, yellow = right letter in the wrong place, gray = not in the word).
+- REST API to create games and submit guesses.
+- Games are stored in PostgreSQL, so they survive restarts.
+- The answer is never sent to the browser until the game is lost.
+- Correct handling of repeated letters.
+- Safe under concurrent requests on the same game.
 
 ## Tech stack
 
-- Java 17 or newer
-- Spring Boot 4.2 (Spring Web)
-- Maven (wrapper included)
-- JUnit 5 and Spring's `MockMvcTester` for tests
+| Area | Tools |
+|---|---|
+| Language | Java 25 |
+| Framework | Spring Boot 4 (Spring Web, Spring Data JPA / Hibernate) |
+| Database | PostgreSQL, Flyway migrations |
+| Front end | Plain HTML, CSS and JavaScript served by Spring Boot |
+| Packaging | Docker (multi-stage build), Docker Compose for local development |
+| Tests | JUnit 5, Mockito, MockMvc, `@DataJpaTest`, `@SpringBootTest` (H2 in tests) |
 
-## Running it
+## Running locally
+
+Requirements: JDK 25 and Docker Desktop (running).
 
 ```
 ./mvnw spring-boot:run
 ```
 
-On Windows PowerShell, use `.\mvnw.cmd spring-boot:run`. The server starts on `http://localhost:8080` (plain HTTP, not HTTPS).
+On Windows PowerShell use `.\mvnw.cmd spring-boot:run`. Spring Boot's Docker Compose support starts PostgreSQL from `compose.yaml` automatically and Flyway creates the tables. Then open http://localhost:8080.
 
-To run the tests:
+### Tests
 
 ```
 ./mvnw test
 ```
 
+Tests run against an in-memory H2 database, so Docker is not needed for them.
+
+### Docker image
+
+```
+docker build -t termo .
+docker run --rm -p 8080:8080 \
+  -e SPRING_DOCKER_COMPOSE_ENABLED=false \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<database> \
+  -e SPRING_DATASOURCE_USERNAME=<user> \
+  -e SPRING_DATASOURCE_PASSWORD=<password> \
+  termo
+```
+
+The app reads its port from the `PORT` environment variable (default 8080).
+
 ## API
 
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/games` | Start a new game |
-| `POST` | `/games/{gameId}/guesses` | Submit a guess for a game |
+### Create a game
 
-### Start a game
-
-```
-curl -X POST http://localhost:8080/games
-```
+`POST /games`
 
 ```json
-{ "gameId": "3f2a8c1e-5b7d-4e0a-9c11-2d6f8a0b4e77", "wordLength": 6, "attemptsLeft": 6 }
+{ "gameId": "47b03c53-1ad5-4548-acce-ba844241954c", "wordLength": 6, "attemptsLeft": 6 }
 ```
 
-### Make a guess
+### Submit a guess
 
+`POST /games/{gameId}/guesses`
+
+Request:
+
+```json
+{ "guess": "yellow" }
 ```
-curl -X POST http://localhost:8080/games/3f2a8c1e-5b7d-4e0a-9c11-2d6f8a0b4e77/guesses \
-  -H "Content-Type: application/json" \
-  -d '{"guess": "spaces"}'
-```
+
+Response:
 
 ```json
 {
   "result": ["ABSENT", "PRESENT", "CORRECT", "ABSENT", "CORRECT", "ABSENT"],
   "attemptsLeft": 5,
   "won": false,
-  "lost": false
+  "lost": false,
+  "answer": null
 }
 ```
 
-(On Windows, quoting JSON in a terminal is awkward. Use `curl.exe` with escaped quotes, or an `.http` file in IntelliJ.)
-
-Each letter has one of three statuses:
-
-- `CORRECT`: the right letter in the right position
-- `PRESENT`: the letter is in the word, but in a different position
-- `ABSENT`: the letter is not in the word (or all its occurrences are already accounted for)
+`answer` is `null` unless the game was just lost.
 
 ### Errors
 
-| Status | When | Message |
+| Status | Message | When |
 |---|---|---|
-| `404 Not Found` | The game ID doesn't exist | `Game not found` |
-| `400 Bad Request` | The guess is not in the word list (this includes wrong-length guesses) | `Not in word list.` |
-| `400 Bad Request` | The body has no `guess` | `Guess cannot be empty.` |
-| `409 Conflict` | The game is already won or lost | `Game is over.` |
+| 400 | `Not in word list.` | the guess is not a valid word |
+| 400 | `Guess cannot be empty.` | the guess is missing |
+| 404 | `Game not found.` | unknown game id |
+| 409 | `Game is over.` | the game was already won or lost |
 
-Error responses currently contain the message as plain text.
+## How it works
 
-## How a guess is evaluated
-
-Repeated letters are the tricky part of Wordle. A guess is evaluated in two passes:
-
-1. **Greens first.** Every position where the guess matches the answer is marked `CORRECT`, and that letter is used up from a count of the answer's letters.
-2. **Yellows from what's left.** For the remaining positions, left to right, a letter is marked `PRESENT` only if there is still an unused copy of it in the answer.
-
-A single pass would mark a letter yellow before a later green had a chance to claim it. For example, guessing a word with two `E`s against an answer with one `E` in the last position must leave the first `E` gray, because the green `E` uses it up. The unit tests cover this case and several others.
-
-## Design decisions
-
-- **Rules are separate from the interface.** `Game`, `WordEval`, `WordList`, and `TextNormalizer` know nothing about the console or HTTP. The same tested code ran the original CLI game and now runs behind the REST API.
-- **Exceptions instead of `null` or status flags.** The game throws specific exceptions (`GameIsOverException`, `NotInWordListException`, `NullInputException`, `GameNotFoundException`), and a `@RestControllerAdvice` class maps each one to an HTTP status.
-- **Validation happens before any state changes.** A rejected guess never costs an attempt.
-- **Responses are explicit records.** The API returns small response records instead of the `Game` object, so the answer can never be serialized by accident.
-- **One game per player.** `GameService` keeps games in a `ConcurrentHashMap` keyed by a random UUID, so IDs can't be guessed.
-- **Consistent responses under concurrency.** A guess is evaluated and the resulting state (statuses, attempts left, won/lost) is read inside one `synchronized` block on that game, and returned as an immutable `GuessResult` snapshot. Two simultaneous requests for the same game can't mix their results.
-- **One normalization rule.** Guesses and answers go through a shared `TextNormalizer` (lowercase, accents removed), so the word list and the evaluator always agree.
+- **Evaluation.** Each guess is scored in two passes: first the greens (consuming the letter counts), then the yellows from what is left. This handles duplicate letters correctly.
+- **Facts, not state.** The database stores only the game's id, its answer and the ordered list of guesses. On each request the game is rebuilt by replaying the stored guesses through the same rules, so the attempts left are always derived and cannot get out of sync.
+- **Concurrency.** Two simultaneous guesses on one game would race to insert the same position. The game row is locked (`PESSIMISTIC_WRITE`) while a guess is processed, so requests are served one at a time. A unique constraint on `(game_id, position)` is the safety net, and an integration test fires parallel guesses to check this.
+- **Separation of concerns.** `Game` is a plain domain class with the rules and no database knowledge. `GameEntity` and `GuessEntity` map the tables. Only `GameService` talks to the repository, and the controller only translates HTTP.
+- **Schema.** Flyway migrations define the tables, and Hibernate only validates that the entities match them.
 
 ## Project structure
 
 ```
-src/main/java/com/hssame19/termo/
-    TermoApplication.java
-    controller/     GameController, CustomExceptionsHandler,
-                    CreateGameResponse, GuessRequest, GuessResponse
-    service/        Game, GameService, GuessResult, WordEval, WordList,
-                    TextNormalizer, CurrentGuessStatus, and the exceptions
-src/test/java/com/hssame19/termo/
-    GameApiTest.java        end-to-end API tests (MockMvcTester)
-    service/                unit tests for the rules and the service
+src/main/java/com/hssame19/termo
+  controller/    REST endpoints, request/response records, error handling
+  service/       game rules, word list, evaluation, GameService
+  persistence/   JPA entities and repository
+src/main/resources
+  db/migration/  Flyway SQL migrations
+  static/        index.html, style.css, app.js
 ```
 
 ## Testing
 
-- Unit tests for the evaluation algorithm (repeated letters, case, accents), the word list, the normalizer, the game rules, and the service
-- API tests that send real requests through Spring MVC and check status codes and JSON, including the not-found, invalid-word, empty-body, and attempts-left cases
+- Unit tests for the rules, the word evaluation and the text normalization.
+- API tests with MockMvc for status codes and response shape.
+- A `@DataJpaTest` repository test for saving and reloading a game with its guesses in order.
+- A service test with a mocked repository and a fixed answer (win, loss, answer hidden while playing).
+- An integration test that sends concurrent guesses to the same game.
 
 ## Limitations and roadmap
 
-- Games are stored in memory, so they are lost when the server restarts and never expire
-- No front end yet: the game is played through the API
-- Planned: PostgreSQL persistence, Docker, deployment, a simple web page, and separate lists for answers and accepted guesses
+- No user accounts: each page load starts a new game.
+- English words only, from a fixed list of about a thousand six-letter words.
+- Old games are never cleaned up.
+- Tests use H2, not PostgreSQL. Running them against PostgreSQL with Testcontainers is a possible next step.
+- Possible additions: user accounts with Spring Security, statistics, and a daily word.
+
+## History
+
+The first version was a console game in plain Java, kept in the [`cli-v1.0`](https://github.com/hssame19/termo/tree/cli-v1.0) tag.
