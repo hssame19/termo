@@ -17,8 +17,50 @@
     text-transform: uppercase;
 }
 
-.tile.correct { background: #538d4e; border-color: #538d4e; color: white; }
-.tile.present { background: #b59f3b; border-color: #b59f3b; color: white; }
-.tile.absent  { background: #3a3a3c; border-color: #3a3a3c; color: white; }
+.tile.correct {
+    background: #538d4e;
+    border-color: #538d4e;
+    color: white;
+}
 
-#message { text-align: center; font-size: 1.2rem; }.
+.tile.present {
+    background: #b59f3b;
+    border-color: #b59f3b;
+    color: white;
+}
+
+.tile.absent {
+    background: #3a3a3c;
+    border-color: #3a3a3c;
+    color: white;
+}
+
+#message {
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+#keyboard {
+    margin: 1rem auto;
+    width: fit-content;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.key {
+    min-width: 30px;
+    height: 52px;
+    padding: 0 8px;
+    font-size: 1rem;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 4px;
+    background: #d3d6da;
+    cursor: pointer;
+    touch-action: manipulation;
+}

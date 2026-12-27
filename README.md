@@ -2,7 +2,7 @@
 
 A Wordle-style word game: guess the hidden six-letter English word in six attempts. Built as a Spring Boot REST API with a PostgreSQL database and a small browser front end, and packaged with Docker.
 
-**Live demo:** _coming soon_
+**Live demo:** https://termo-production.up.railway.app/
 
 ## Features
 
