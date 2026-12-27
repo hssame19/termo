@@ -1,52 +1,66 @@
 package com.hssame19.termo.service;
 
 import org.springframework.stereotype.Service;
-
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import com.hssame19.termo.persistence.*;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GameService {
 
     private final WordList wordList;
-    private final Map<String, Game> games = new ConcurrentHashMap<>();
+    private final GameRepository gameRepository;
 
-    public GameService(WordList wordList) {
+    public GameService(WordList wordList, GameRepository gameRepository) {
         this.wordList = wordList;
+        this.gameRepository = gameRepository;
     }
 
+    @Transactional
     public String createGame() {
         String answer = wordList.getWord();
-        Game game = new Game(answer, wordList);
         String gameId = UUID.randomUUID().toString();
-        games.put(gameId, game);
+        gameRepository.save(new GameEntity(gameId, answer));
         return gameId;
     }
 
+    @Transactional(readOnly = true)
     public Game getGame(String gameId) {
-        if(games.containsKey(gameId)) {
-            return games.get(gameId);
-        } else {
-            throw new GameNotFoundException("Game not found.");
-        }
+        return rebuild(findEntity(gameId));
     }
 
+    @Transactional
     public GuessResult guess(String gameId, String guess) {
+        if (guess == null) throw new NullInputException("Guess cannot be empty.");
 
-        if(guess == null) {
-            throw new NullInputException("Guess cannot be empty.");
+        GameEntity entity = findEntityWithLock(gameId);
+        Game game = rebuild(entity);
+
+        CurrentGuessStatus[] statuses = game.evalGuess(guess);
+
+        entity.addGuess(guess);
+        gameRepository.save(entity);
+
+        String answer = game.isLost() ? entity.getAnswer() : null;
+
+        return new GuessResult(List.of(statuses), game.getAttempts(), game.isWon(), game.isLost(), answer);
+    }
+
+    private GameEntity findEntity(String gameId) {
+        return gameRepository.findById(gameId)
+                .orElseThrow(() -> new GameNotFoundException("Game not found."));
+    }
+
+    private GameEntity findEntityWithLock(String gameId) {
+        return gameRepository.findWithLockById(gameId)
+                .orElseThrow(() -> new GameNotFoundException("Game not found."));
+    }
+
+    private Game rebuild(GameEntity entity) {
+        Game game = new Game(entity.getAnswer(), wordList);
+        for (GuessEntity old : entity.getGuesses()) {
+            game.evalGuess(old.getGuess());
         }
-
-        Game game = getGame(gameId);
-
-        synchronized (game) {
-            CurrentGuessStatus[] statuses = game.evalGuess(guess);
-            return new GuessResult(
-                List.of(statuses),
-                game.getAttempts(),
-                game.isWon(),
-                game.isLost()
-            );
-        }
+        return game;
     }
 }

@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: termo
+      POSTGRES_USER: termo
+      POSTGRES_PASSWORD: termo_dev
+    ports:
+      - "5432"
+    volumes:
+      - termo-data:/var/lib/postgresql/data
+
+volumes:
+  termo-data:
