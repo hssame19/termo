@@ -1,41 +1,69 @@
 package com.hssame19.termo.service;
 
+import com.hssame19.termo.persistence.GameEntity;
+import com.hssame19.termo.persistence.GameRepository;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class GameServiceTest {
 
     private final WordList wordList = new WordList();
+    private final GameRepository gameRepository = mock(GameRepository.class);
 
     @Test
     public void guessNullInput() {
-        GameService gameService = new GameService(wordList);
-        String gameId = gameService.createGame();
+        GameService gameService = new GameService(wordList, gameRepository);
         NullInputException ex = assertThrows(
-                NullInputException.class, () -> gameService.guess(gameId, null)
+                NullInputException.class, () -> gameService.guess("any-id", null)
         );
         assertEquals("Guess cannot be empty.", ex.getMessage());
     }
 
     @Test
     public void unknownId() {
-        GameService gameService = new GameService(wordList);
+        GameService gameService = new GameService(wordList, gameRepository);
+
+        when(gameRepository.findWithLockById("nonexistent")).thenReturn(Optional.empty());
+
         GameNotFoundException ex = assertThrows(
                 GameNotFoundException.class, () -> gameService.guess("nonexistent", "spaces")
         );
+
         assertEquals("Game not found.", ex.getMessage());
     }
 
     @Test
-    public void dataIsConsistent() {
-        GameService gameService = new GameService(wordList);
-        String gameId = gameService.createGame();
+    void revealsAnswerOnLoss() {
+        GameEntity entity = new GameEntity("g1", "planet");
+        entity.addGuess("absorb");
+        entity.addGuess("absorb");
+        entity.addGuess("absorb");
+        entity.addGuess("absorb");
+        entity.addGuess("absorb");
+        when(gameRepository.findWithLockById("g1")).thenReturn(Optional.of(entity));
 
-        GuessResult r = gameService.guess(gameId, "yellow");
+        GameService gameService = new GameService(wordList, gameRepository);
+        GuessResult r = gameService.guess("g1", "babies");
 
-        assertEquals(5, r.attemptsLeft());
+        assertTrue(r.lost());
+        assertEquals("planet", r.answer());
+    }
+
+    @Test
+    void hidesAnswerWhileGameIsOn() {
+        GameEntity entity = new GameEntity("g1", "planet");
+        entity.addGuess("absorb");
+        when(gameRepository.findWithLockById("g1")).thenReturn(Optional.of(entity));
+
+        GameService gameService = new GameService(wordList, gameRepository);
+        GuessResult r = gameService.guess("g1", "babies");
+
         assertFalse(r.lost());
-        assertEquals(r.attemptsLeft(), gameService.getGame(gameId).getAttempts());
+        assertEquals(null, r.answer());
     }
 }

@@ -24,6 +24,6 @@ public class GameController {
     @PostMapping("/games/{gameId}/guesses")
     public GuessResponse guess(@PathVariable String gameId, @RequestBody GuessRequest request) {
         GuessResult r = gameService.guess(gameId, request.guess());
-        return new GuessResponse(r.result(), r.attemptsLeft(), r.won(), r.lost());
+        return new GuessResponse(r.result(), r.attemptsLeft(), r.won(), r.lost(), r.answer());
     }
 }
